@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debate Prep — AI & Scientific Inquiry</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f13;
+    --surface: #13161c;
+    --surface2: #1a1e27;
+    --border: #252a35;
+    --pro: #3ecf8e;
+    --pro-dim: rgba(62,207,142,0.12);
+    --con: #ff6b6b;
+    --con-dim: rgba(255,107,107,0.12);
+    --accent: #c9a96e;
+    --accent-dim: rgba(201,169,110,0.12);
+    --text: #e8e4dc;
+    --text-muted: #7a8394;
+    --text-faint: #3d4455;
+    --r1: #7b9cff;
+    --r1-dim: rgba(123,156,255,0.12);
+    --r2: #c084fc;
+    --r2-dim: rgba(192,132,252,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,15,19,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 2rem;
+    height: 56px;
+  }
+  .nav-logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-right: auto;
+    padding-right: 2rem;
+  }
+  .nav-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 1.25rem;
+    height: 56px;
+    border-left: 1px solid var(--border);
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--surface); }
+  .nav-btn.active { color: var(--accent); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 56px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HOME ── */
+  .home-hero {
+    padding: 6rem 4rem 4rem;
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .home-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  h1 em { color: var(--accent); font-style: italic; }
+  .home-desc {
+    font-size: 0.95rem; line-height: 1.75;
+    color: var(--text-muted); max-width: 480px;
+  }
+  .home-right { display: flex; flex-direction: column; gap: 1rem; }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem 1.75rem;
+    position: relative; overflow: hidden;
+    cursor: pointer; transition: border-color 0.25s, transform 0.2s;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+  }
+  .question-card.q1::before { background: var(--r1); }
+  .question-card.q2::before { background: var(--r2); }
+  .question-card:hover { border-color: var(--accent); transform: translateX(4px); }
+  .q-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .question-card.q1 .q-label { color: var(--r1); }
+  .question-card.q2 .q-label { color: var(--r2); }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem; line-height: 1.5;
+    color: var(--text); font-style: italic;
+  }
+
+  .home-stats {
+    max-width: 1100px; margin: 0 auto;
+    padding: 2rem 4rem 3rem;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.25rem 1.5rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+
+  .home-nav-section {
+    max-width: 1100px; margin: 0 auto;
+    padding: 1rem 4rem 4rem;
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem;
+  }
+  .home-nav-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.75rem;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .home-nav-card:hover {
+    background: var(--surface2);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .hnc-icon { font-size: 1.5rem; }
+  .hnc-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--text);
+  }
+  .hnc-desc {
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;
+  }
+  .hnc-arrow {
+    margin-top: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    padding: 3.5rem 4rem 2rem;
+    max-width: 1100px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+  .section-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 900; color: var(--text); line-height: 1.15;
+  }
+  h2 em { color: var(--accent); font-style: italic; }
+  .section-sub {
+    font-size: 0.88rem; color: var(--text-muted);
+    margin-top: 0.75rem; line-height: 1.65; max-width: 620px;
+  }
+
+  /* ── ARGUMENTS PAGE ── */
+  .args-container { max-width: 1100px; margin: 0 auto; padding: 0 4rem 4rem; }
+
+  .filter-bar {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .filter-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 2px; padding: 0.4rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { color: var(--text); border-color: var(--accent); }
+  .filter-btn.active { background: var(--accent-dim); }
+  .filter-btn.pro.active { background: var(--pro-dim); border-color: var(--pro); color: var(--pro); }
+  .filter-btn.con.active { background: var(--con-dim); border-color: var(--con); color: var(--con); }
+
+  .args-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .arg-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .arg-card:hover { border-color: var(--border); }
+  .arg-card[data-stance="pro"]:hover { border-color: rgba(62,207,142,0.4); }
+  .arg-card[data-stance="con"]:hover { border-color: rgba(255,107,107,0.4); }
+
+  .arg-header {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.25rem; cursor: pointer;
+  }
+  .arg-stance-badge {
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.2rem 0.5rem; border-radius: 2px; border: 1px solid;
+  }
+  .arg-card[data-stance="pro"] .arg-stance-badge {
+    color: var(--pro); border-color: var(--pro); background: var(--pro-dim);
+  }
+  .arg-card[data-stance="con"] .arg-stance-badge {
+    color: var(--con); border-color: var(--con); background: var(--con-dim);
+  }
+  .arg-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem; color: var(--text-faint); flex-shrink: 0;
+  }
+  .arg-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500; color: var(--text); flex: 1;
+  }
+  .arg-report-tag {
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.2rem 0.5rem; border-radius: 2px;
+  }
+  .arg-report-tag.r1 { color: var(--r1); background: var(--r1-dim); }
+  .arg-report-tag.r2 { color: var(--r2); background: var(--r2-dim); }
+  .arg-chevron {
+    flex-shrink: 0; color: var(--text-faint);
+    font-size: 0.7rem; transition: transform 0.25s;
+  }
+  .arg-card.open .arg-chevron { transform: rotate(180deg); }
+
+  .arg-body {
+    display: none; padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .arg-card.open .arg-body { display: block; }
+  .arg-text {
+    font-size: 0.875rem; line-height: 1.75;
+    color: var(--text-muted); padding-top: 1rem;
+  }
+  .arg-source {
+    margin-top: 0.75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem; color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── REPORT PAGES ── */
+  .report-layout {
+    max-width: 1100px; margin: 0 auto;
+    padding: 0 4rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+  }
+  .report-pdf-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    height: 720px; display: flex; flex-direction: column;
+  }
+  .report-pdf-label {
+    padding: 0.75rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted); border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .report-pdf-panel iframe {
+    flex: 1; border: none; width: 100%;
+  }
+  .report-mindmap-panel {
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .mindmap-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .mindmap-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; flex: 1;
+    overflow: auto;
+    position: relative;
+  }
+  .mindmap-svg-container { padding: 1.5rem; }
+
+  /* Mind Map SVG styles */
+  .mm-root text { fill: var(--accent); font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; }
+  .mm-root rect { fill: #1a1e27; stroke: var(--accent); stroke-width: 1.5; rx: 3; }
+  .mm-l1 text { fill: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 500; }
+  .mm-l1 rect { fill: #1e2330; stroke: var(--border); stroke-width: 1; }
+  .mm-l2 text { fill: var(--text-muted); font-family: 'IBM Plex Sans', sans-serif; font-size: 10px; }
+  .mm-l2 rect { fill: #191c23; stroke: var(--text-faint); stroke-width: 0.75; }
+  .mm-l3 text { fill: var(--text-faint); font-family: 'IBM Plex Mono', monospace; font-size: 9px; }
+  .mm-l3 rect { fill: var(--bg); stroke: #252a35; stroke-width: 0.5; }
+  .mm-line { stroke: var(--border); stroke-width: 1; fill: none; }
+  .mm-line-accent { stroke: var(--accent); stroke-width: 1; opacity: 0.4; }
+
+  @media (max-width: 900px) {
+    .home-hero { grid-template-columns: 1fr; }
+    .home-stats { grid-template-columns: repeat(2,1fr); }
+    .home-nav-section { grid-template-columns: 1fr; }
+    .report-layout { grid-template-columns: 1fr; }
+    .home-hero, .args-container, .section-header,
+    .home-stats, .home-nav-section, .report-layout { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⬡ Debate Prep</div>
+  <button class="nav-btn active" onclick="show('home',this)">Overview</button>
+  <button class="nav-btn" onclick="show('args',this)">Arguments</button>
+  <button class="nav-btn" onclick="show('r1',this)">Report I</button>
+  <button class="nav-btn" onclick="show('r2',this)">Report II</button>
+</nav>
+
+<!-- ════════════════════ HOME ════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div>
+      <div class="home-eyebrow">Topic 7 · Controversy 2 — Debate Preparation</div>
+      <h1>AI in Science:<br>Explanation <em>vs.</em><br>Prediction</h1>
+      <p class="home-desc">Your collective preparation hub for the upcoming debate on generative AI and scientific knowledge. Two questions. Two positions. All the arguments, mapped and ready.</p>
+    </div>
+    <div class="home-right">
+      <div class="question-card q1" onclick="show('r1', document.querySelectorAll('.nav-btn')[2])">
+        <div class="q-label">Question I — Report I</div>
+        <div class="q-text">"Does AI-driven data analysis shift scientific inquiry from human explanation to machine-generated prediction, and should researchers treat opaque AI outputs as trustworthy scientific knowledge?"</div>
+      </div>
+      <div class="question-card q2" onclick="show('r2', document.querySelectorAll('.nav-btn')[3])">
+        <div class="q-label">Question II — Report II</div>
+        <div class="q-text">"Does the use of generative AI threaten scientific integrity?"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-stats">
+    <div class="stat"><div class="stat-num">2</div><div class="stat-label">Debate Questions</div></div>
+    <div class="stat"><div class="stat-num">29</div><div class="stat-label">Total Arguments</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">PRO Arguments</div></div>
+    <div class="stat"><div class="stat-num">21</div><div class="stat-label">CON Arguments</div></div>
+  </div>
+
+  <div class="home-nav-section">
+    <div class="home-nav-card" onclick="show('args', document.querySelectorAll('.nav-btn')[1])">
+      <div class="hnc-icon">⚖</div>
+      <div class="hnc-title">All Arguments</div>
+      <div class="hnc-desc">Browse all 29 PRO & CON arguments across both reports, filterable by stance and report.</div>
+      <div class="hnc-arrow">Explore → </div>
+    </div>
+    <div class="home-nav-card" onclick="show('r1', document.querySelectorAll('.nav-btn')[2])">
+      <div class="hnc-icon">📄</div>
+      <div class="hnc-title">Report I — Explanation vs. Prediction</div>
+      <div class="hnc-desc">Read the full bibliographic synthesis and explore its interactive mind map of themes.</div>
+      <div class="hnc-arrow">Read Report → </div>
+    </div>
+    <div class="home-nav-card" onclick="show('r2', document.querySelectorAll('.nav-btn')[3])">
+      <div class="hnc-icon">📄</div>
+      <div class="hnc-title">Report II — Scientific Integrity</div>
+      <div class="hnc-desc">Read the second report on GenAI and scientific integrity with its thematic mind map.</div>
+      <div class="hnc-arrow">Read Report → </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ ARGUMENTS ════════════════════ -->
+<div id="page-args" class="page">
+  <div class="section-header">
+    <div class="section-eyebrow">Debate Corpus — 29 Arguments</div>
+    <h2>Arguments <em>Overview</em></h2>
+    <p class="section-sub">All PRO and CON arguments from both reports. Click any card to expand the full argument and its source.</p>
+  </div>
+  <div class="args-container">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterArgs('all',this)">All (29)</button>
+      <button class="filter-btn pro" onclick="filterArgs('pro',this)">✓ PRO (8)</button>
+      <button class="filter-btn con" onclick="filterArgs('con',this)">✗ CON (21)</button>
+      <button class="filter-btn" onclick="filterArgs('r1',this)">Report I</button>
+      <button class="filter-btn" onclick="filterArgs('r2',this)">Report II</button>
+    </div>
+    <div class="args-list" id="args-list"></div>
+  </div>
+</div>
+
+<!-- ════════════════════ REPORT 1 ════════════════════ -->
+<div id="page-r1" class="page">
+  <div class="section-header">
+    <div class="section-eyebrow">Report I · Controversy 2</div>
+    <h2>Explanation <em>vs.</em> Prediction</h2>
+    <p class="section-sub">Bibliographic synthesis on whether AI-driven data analysis shifts scientific inquiry from human explanation to machine-generated prediction, and whether opaque AI outputs can be treated as trustworthy scientific knowledge.</p>
+  </div>
+  <div class="report-layout">
+    <div class="report-pdf-panel">
+      <div class="report-pdf-label">📄 Full Report — PDF Viewer</div>
+      <iframe src="report1.pdf" title="Report 1"></iframe>
+    </div>
+    <div class="report-mindmap-panel">
+      <div class="mindmap-label">🗺 Thematic Mind Map — Report I</div>
+      <div class="mindmap-wrapper" id="mm1-wrapper">
+        <div class="mindmap-svg-container" id="mm1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ REPORT 2 ════════════════════ -->
+<div id="page-r2" class="page">
+  <div class="section-header">
+    <div class="section-eyebrow">Report II · Scientific Integrity</div>
+    <h2>Does GenAI Threaten <em>Scientific Integrity?</em></h2>
+    <p class="section-sub">Bibliographic synthesis examining whether the use of generative AI tools poses a fundamental threat to the norms, standards, and practices that constitute scientific integrity.</p>
+  </div>
+  <div class="report-layout">
+    <div class="report-pdf-panel">
+      <div class="report-pdf-label">📄 Full Report — PDF Viewer</div>
+      <iframe src="report2.pdf" title="Report 2"></iframe>
+    </div>
+    <div class="report-mindmap-panel">
+      <div class="mindmap-label">🗺 Thematic Mind Map — Report II</div>
+      <div class="mindmap-wrapper" id="mm2-wrapper">
+        <div class="mindmap-svg-container" id="mm2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── NAVIGATION ──
+function show(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ── ARGUMENTS DATA ──
+const ARGS = [
+  // Report 1 — PRO
+  { id:'C2-PRO-01', stance:'pro', report:'r1', title:'AI Expands Analytical Capacity and Scientific Reach', text:'AI transforms scientific research by enabling processing of data at speeds and scales far beyond ordinary human analytic limits. AI is initially less an epistemological threat than a powerful scientific instrument — one that extends what researchers can observe, classify, and predict. The shift toward machine-generated prediction is therefore not inherently problematic but rather represents a natural expansion of scientific capability, provided that human oversight remains part of the workflow.', source:'Branda, Ciccozzi & Scarpa (2025)' },
+  { id:'C2-PRO-02', stance:'pro', report:'r1', title:'AI Adoption Is Associated with Higher Productivity and Impact', text:'A large-scale analysis of over 41 million papers found that scientists who use AI publish more, receive more citations, and establish their careers earlier than those who do not. This empirical evidence suggests that AI-driven approaches genuinely strengthen scientific output at the individual level. The move toward machine-assisted prediction is not a corruption of science but a rational and demonstrably effective adaptation to new analytical possibilities.', source:'Hao, Xu, Li & Evans (2026)' },
+  { id:'C2-PRO-03', stance:'pro', report:'r1', title:'AI Augments Rather Than Replaces Human Expertise', text:'In the medical domain, AI functions as an augmentative force that enhances rather than displaces human expertise. AI is capable of improving diagnostic accuracy and clinical decision-making precisely because it is paired with human judgment. Opaque AI outputs need not be treated as self-standing knowledge claims — they are tools that extend human capacity and remain embedded within human-centered interpretive frameworks.', source:'Topol (2019)' },
+  // Report 1 — CON
+  { id:'C2-CON-01', stance:'con', report:'r1', title:'Prediction Does Not Equal Explanation', text:'High predictive accuracy and genuine causal explanation are fundamentally distinct, and conflating them is a core epistemological error — the prediction–explanation fallacy. A model may achieve excellent performance on a task while offering no insight into why the outcome occurs. Treating such outputs as scientific explanations distorts the epistemic goals of research, substituting correlational success for mechanistic understanding.', source:'Messeri & Crockett (2024)' },
+  { id:'C2-CON-02', stance:'con', report:'r1', title:'AI Produces Illusions of Understanding', text:'AI systems can lead researchers to believe they understand more than they actually do because AI outputs often appear coherent, rigorous, and objective. Since scientific authority often depends on the appearance of disciplined reasoning, these outputs can easily be mistaken for genuine explanation even when they represent only high-performing correlations. Opacity hides the inferential pathway while simultaneously encouraging the belief that it has already been adequately traversed.', source:'Messeri & Crockett (2024)' },
+  { id:'C2-CON-03', stance:'con', report:'r1', title:'AI Systems Cannot Bear Epistemic Responsibility', text:'Scientific knowledge has always depended on trust among accountable agents — collaborators, institutions, expert communities. AI systems cannot straightforwardly bear epistemic responsibility in this sense. The crucial distinction between reliance and trust means scientists may rely on AI instrumentally, but that does not mean AI systems occupy the same epistemic role as accountable human knowers.', source:'Koskinen (2024)' },
+  { id:'C2-CON-04', stance:'con', report:'r1', title:'Explainability Does Not Automatically Generate Trust', text:'A review of 575 studies in environmental and Earth system sciences found rapid growth in explainable AI, yet remarkably little direct treatment of trustworthiness itself. Explanation tools can be unstable, partial, or misleading, and adding explainability as a technical layer does not resolve the deeper question of whether an AI system can be trusted. Trustworthy AI requires a genuinely human-centered framework that incorporates context, uncertainty, and stakeholder interpretation.', source:'Schiller, Stiller & Ryo (2025)' },
+  { id:'C2-CON-05', stance:'con', report:'r1', title:'Trust in AI Is Socially and Institutionally Negotiated', text:'A case study of AI adoption in weather forecasting shows that mistrust is not simply a reaction to novelty, but is rooted in a longer institutional history of tension between computer-supported modelling and tacit professional judgment. AI does not enter science on neutral epistemic ground — it enters settings where black-box prediction can directly threaten established forms of expertise and epistemic authority. Trust must be negotiated within communities, not assumed from performance metrics.', source:'Lukacz (2024)' },
+  { id:'C2-CON-06', stance:'con', report:'r1', title:'Public Trust in AI Science Is Already Eroded', text:'A national probability survey found that perceptions of AI scientists are more negative than perceptions of scientists in general and climate scientists, with distrust driven by concerns about unintended consequences, trustworthiness, and whether AI scientists share respondents\' values. Crucially, this distrust is less politicised than attitudes toward climate science, meaning it cannot be dismissed as ideological polarisation.', source:'Walter, Ophir, Jamieson & Jamieson (2025)' },
+  { id:'C2-CON-07', stance:'con', report:'r1', title:'AI-Generated Scientific Writing Simulates Competence Without Embodying It', text:'Studies of AI-generated scientific writing show that machine-produced outputs can appear polished and rigorous while containing hallucinated references, incorrect attributions, factual errors, and shallow reasoning. Expert reviewers identified that AI reproduces the surface markers of scientific authority — readability, clarity, formal structure — without the critical synthesis and contextual judgment that rigorous scholarship requires.', source:'Ong, Merle, Wagner & Keane (2025); Nathani et al. (2025)' },
+  { id:'C2-CON-08', stance:'con', report:'r1', title:'AI Contributes to Fragile Reproducibility', text:'Opaque AI methods amplify pre-existing weaknesses in scientific publication. Cases where impressive predictive performance concealed shallow or misleading scientific validity — including a COVID-19 detection model that turned out to be learning image artefacts — illustrate how reproducibility issues are structurally connected to AI\'s expansion into science, not incidental to it.', source:'Ball (2023); Hutson (2018)' },
+  { id:'C2-CON-09', stance:'con', report:'r1', title:'AI Narrows the Collective Agenda of Science', text:'Empirical analysis shows that AI adoption shrinks the collective volume of scientific topics studied by 4.63% and reduces scientists\' engagement with one another by 22%. AI tools appear to automate established fields more readily than they open new ones, steering inquiry toward questions that are data-rich, formally structured, and optimisation-friendly — creating scientific monocultures.', source:'Hao, Xu, Li & Evans (2026); Messeri & Crockett (2024)' },
+  { id:'C2-CON-10', stance:'con', report:'r1', title:'Scientific Knowledge Requires Justification, Not Just Accurate Output', text:'Scientific knowledge has never been simply about producing a correct result — it has been about producing claims tied to evidence, rationality, and evaluative standards that can be examined and contested. AI systems that generate accurate outputs through opaque processes fail to meet this standard because they cannot make their reasoning available for scrutiny. Accuracy without justification is not scientific knowledge.', source:'Siegel (2014); Russ (2014)' },
+  // Report 2 — PRO
+  { id:'PRO-01', stance:'pro', report:'r2', title:'AI Improves Research Design and Writing Quality', text:'A systematic review of AI-assisted academic work found that AI tools can produce meaningful improvements across multiple stages of research, including research design, structural organisation, data management, literature review, editing, and ethical compliance. Rather than simply replacing human effort, AI tools provide scaffolding that helps researchers produce better-structured and more thorough outputs.', source:'Khalifa & Albadawy (2024)' },
+  { id:'PRO-02', stance:'pro', report:'r2', title:'AI Builds Expertise Rather Than Eroding It', text:'While AI reduces the burden of routine tasks, it simultaneously creates demand for higher-order skills such as experimental design and critical evaluation. Scientists can now gain working knowledge across disciplines without years of specialised training, broadening their intellectual reach. The key condition is building institutional infrastructure that supports responsible use, not restricting the tools themselves.', source:'Lawrence & Montgomery (2024)' },
+  { id:'PRO-03', stance:'pro', report:'r2', title:'AI-Assisted Papers Have Higher Scholarly Impact', text:'A large-scale data-driven analysis found that AI-assisted papers are published and cited more frequently, indicating a positive association between AI use and scholarly impact. This suggests that AI tools can make individual researchers more productive and visible within their fields.', source:'Hao et al. (2026)' },
+  { id:'PRO-04', stance:'pro', report:'r2', title:'Critical AI Integration Deepens Engagement', text:'The threat to scientific integrity depends on how AI is integrated, not on its mere existence. A teaching methodology in which students and researchers actively evaluate AI-generated content was found to stimulate complex thinking and use AI as a scaffold for deeper engagement rather than a shortcut. AI becomes a tool for intellectual challenge rather than a replacement for it.', source:'Tan & Maravilla (2024)' },
+  { id:'PRO-05', stance:'pro', report:'r2', title:'AI Supports Non-Native English Speakers', text:'One widely cited benefit of GenAI tools is their ability to assist researchers who are not native English speakers in producing clearer and more fluent academic prose. Given that English dominates scientific publishing, this creates structural inequalities that AI tools can help to mitigate. Restricting AI use entirely could disadvantage researchers from non-Anglophone countries.', source:'Khalifa & Albadawy (2024)' },
+  // Report 2 — CON
+  { id:'CON-01', stance:'con', report:'r2', title:'Hallucination Produces False Scientific Claims', text:'AI tools can generate plausible-sounding but factually incorrect content, including fabricated citations, misattributed quotations, and invented data. When these hallucinations appear in scientific outputs without detection, they contaminate the literature and undermine the reliability of scientific knowledge. The risk is amplified when researchers lack the domain expertise to identify errors in AI-generated content.', source:'Adel & Alani (2025)' },
+  { id:'CON-02', stance:'con', report:'r2', title:'AI Cannot Achieve Genuine Scientific Discovery', text:'Large language models generate text by predicting statistically likely continuations of input patterns. They do not form hypotheses, design experiments, or revise beliefs in response to evidence. What appears to be scientific reasoning is pattern-matching rather than epistemic agency. Treating AI as a scientific contributor risks conflating statistical fluency with genuine understanding and discovery.', source:'Leslie (2023)' },
+  { id:'CON-03', stance:'con', report:'r2', title:'AI Systems Show Systematic Overconfidence', text:'AI models frequently produce outputs with high apparent confidence even when the underlying information is uncertain, incomplete, or contested. In scientific contexts, this overconfidence can mislead researchers into accepting poorly grounded claims as settled knowledge. The rhetorical fluency of large language models makes their outputs appear authoritative, masking epistemic limitations that would be more visible in human-authored text.', source:'Bertoncini, Matsushita & Da Silva (2025)' },
+  { id:'CON-04', stance:'con', report:'r2', title:'Bias in AI Misrepresents Knowledge', text:'Most large language models are trained predominantly on English-language, Western-sourced datasets, meaning that research traditions from other regions are systematically underrepresented. Documented gender and racial biases in LLM outputs can distort literature synthesis and hypothesis generation. When AI tools are used uncritically, these embedded biases may be amplified and presented as objective findings.', source:'Resnik & Hosseini (2024)' },
+  { id:'CON-05', stance:'con', report:'r2', title:'AI Simulations Misportray Human Diversity', text:'When AI models are used to simulate human participants in computational social science research, they fail to capture the real complexity of social identity and positionality. Even when persona-prompting techniques are applied, AI-generated responses remain less diverse than those produced by actual human participants, producing findings that misrepresent the populations researchers claim to be studying.', source:'Wang, Morgenstern & Dickerson (2024)' },
+  { id:'CON-06', stance:'con', report:'r2', title:'Cognitive Biases Lead Researchers to Uncritically Accept AI Output', text:'Heavy reliance on AI tools cultivates problematic cognitive habits. Automation bias leads researchers to accept AI suggestions without critical evaluation; normalisation bias gradually makes questionable AI practices seem acceptable. A simulation study found that approximately 78% of agents accepted AI-generated decisions without critical review, and about 71% engaged in ethically questionable behaviour under these influences.', source:'Bertoncini, Matsushita & Da Silva (2025)' },
+  { id:'CON-07', stance:'con', report:'r2', title:'AI Narrows the Collective Horizon of Research', text:'When many researchers use the same AI tools to identify trends, generate hypotheses, or synthesise literature, they tend to converge on similar topics and approaches. This homogenisation of research directions threatens the diversity of inquiry that is essential for robust scientific progress.', source:'Hao et al. (2026)' },
+  { id:'CON-08', stance:'con', report:'r2', title:'Authorship and Intellectual Credit Are Undermined', text:'AI systems cannot legally or ethically be listed as authors because they cannot accept responsibility, assert conflicts of interest, or manage copyright. Yet when researchers rely heavily on AI to generate manuscript content without disclosure, they claim academic credit for work that is not entirely their own. Only 24% of top academic publishers had clear AI disclosure guidelines as of 2024.', source:'COPE (2023); Resnik & Hosseini (2024); Ganjavi et al. (2024)' },
+  { id:'CON-09', stance:'con', report:'r2', title:'AI Use in Peer Review Compromises Trust', text:'A survey of 1,600 academics found that more than half used AI tools during peer review, often in violation of publisher guidelines. AI-generated reviews have included fabricated references and been criticised for being superficial. Since peer review is a cornerstone of quality assurance in science, its contamination by unreliable or undisclosed AI assistance poses a serious threat to the integrity of the entire publication system.', source:'Van Noorden (2025); The Lancet Global Health (2025)' },
+  { id:'CON-10', stance:'con', report:'r2', title:'Institutional Guidelines Are Inconsistent and Insufficient', text:'Despite growing concern, governance frameworks remain fragmented. A study of 30 R1 research universities found that most institutions offer only vague encouragement to critically evaluate AI output and defer to publisher policies, rather than providing concrete institutional rules. The UK Committee on Research Integrity noted that existing AI ethics frameworks are too general to be practically useful.', source:'Ganguly et al. (2025); UK CORI (2025); Ganjavi et al. (2024)' },
+  { id:'CON-11', stance:'con', report:'r2', title:'AI Shifts Moral Responsibility Away from Human Researchers', text:'Treating large language models as cognitive agents rather than computational instruments creates a misleading perception that AI systems possess genuine understanding or creative capacity. When researchers attribute discovery or analysis to AI, accountability for errors, biases, and methodological choices becomes diffuse, undermining the foundational principle that researchers must take personal responsibility for their claims.', source:'Leslie (2023)' },
+];
+
+// Render arguments
+function renderArgs(filtered) {
+  const list = document.getElementById('args-list');
+  list.innerHTML = filtered.map(a => `
+    <div class="arg-card" data-stance="${a.stance}" data-report="${a.report}" onclick="toggleArg(this)">
+      <div class="arg-header">
+        <span class="arg-stance-badge">${a.stance === 'pro' ? '✓ PRO' : '✗ CON'}</span>
+        <span class="arg-id">${a.id}</span>
+        <span class="arg-title">${a.title}</span>
+        <span class="arg-report-tag ${a.report}">${a.report === 'r1' ? 'Report I' : 'Report II'}</span>
+        <span class="arg-chevron">▾</span>
+      </div>
+      <div class="arg-body">
+        <div class="arg-text">${a.text}</div>
+        <div class="arg-source">Source: ${a.source}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleArg(card) { card.classList.toggle('open'); }
+
+let currentFilter = 'all';
+function filterArgs(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active','pro','con'));
+  btn.classList.add('active');
+  if (filter === 'pro') btn.classList.add('pro');
+  if (filter === 'con') btn.classList.add('con');
+  const filtered = filter === 'all' ? ARGS :
+    filter === 'pro' ? ARGS.filter(a => a.stance === 'pro') :
+    filter === 'con' ? ARGS.filter(a => a.stance === 'con') :
+    ARGS.filter(a => a.report === filter);
+  renderArgs(filtered);
+}
+
+renderArgs(ARGS);
+
+// ── MIND MAP BUILDER ──
+function buildMindMap(containerId, rootLabel, branches) {
+  const container = document.getElementById(containerId);
+  const PAD = 12, LH = 20;
+
+  // Measure text width (approximate)
+  function tw(txt, fontSize) { return txt.length * fontSize * 0.55 + PAD * 2; }
+
+  // Build tree structure with positions
+  const ROOT_X = 20, ROOT_Y_CENTER = 0;
+  const L1_X = 200, L2_X = 380, L3_X = 540;
+  const ROW_H = 30;
+
+  // Flatten all rows
+  let rows = [];
+  branches.forEach(b1 => {
+    const b1start = rows.length;
+    b1.children.forEach(b2 => {
+      const b2start = rows.length;
+      if (b2.children) {
+        b2.children.forEach(b3 => rows.push({ l1: b1.label, l2: b2.label, l3: b3, level: 3 }));
+      } else {
+        rows.push({ l1: b1.label, l2: b2.label, l3: null, level: 2 });
+      }
+    });
+  });
+
+  const totalH = rows.length * ROW_H + 40;
+  const totalW = L3_X + 180;
+
+  // Group rows by l1 and l2
+  let svg = `<svg viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-height:${totalH}px">`;
+
+  // Styles
+  svg += `<defs>
+    <style>
+      .mm-node { cursor:default; }
+      .mm-rect-root { fill:#1a1e27; stroke:#c9a96e; stroke-width:1.5; rx:3; ry:3; }
+      .mm-rect-l1 { fill:#1e2330; stroke:#3d4455; stroke-width:1; rx:2; ry:2; }
+      .mm-rect-l2 { fill:#191c23; stroke:#252a35; stroke-width:0.75; rx:2; ry:2; }
+      .mm-rect-l3 { fill:#0f1117; stroke:#1e2330; stroke-width:0.5; rx:2; ry:2; }
+      .mm-text-root { fill:#c9a96e; font-family:'IBM Plex Sans',sans-serif; font-size:11px; font-weight:700; }
+      .mm-text-l1 { fill:#e8e4dc; font-family:'IBM Plex Sans',sans-serif; font-size:10px; font-weight:500; }
+      .mm-text-l2 { fill:#7a8394; font-family:'IBM Plex Sans',sans-serif; font-size:9.5px; }
+      .mm-text-l3 { fill:#3d4455; font-family:'IBM Plex Mono',monospace; font-size:8.5px; }
+      .mm-line { stroke:#252a35; stroke-width:0.75; fill:none; }
+      .mm-line-root { stroke:#c9a96e; stroke-width:1; opacity:0.5; fill:none; }
+    </style>
+  </defs>`;
+
+  // Compute l1 groups and l2 groups
+  const l1Groups = {};
+  const l2Groups = {};
+  rows.forEach((r, i) => {
+    if (!l1Groups[r.l1]) l1Groups[r.l1] = { start: i, end: i };
+    else l1Groups[r.l1].end = i;
+    const k2 = r.l1 + '||' + r.l2;
+    if (!l2Groups[k2]) l2Groups[k2] = { start: i, end: i, l1: r.l1, l2: r.l2 };
+    else l2Groups[k2].end = i;
+  });
+
+  const yOf = i => 20 + i * ROW_H + ROW_H / 2;
+  const rootY = totalH / 2;
+
+  // Root box
+  const rootW = tw(rootLabel, 11);
+  const rootH = 36;
+  svg += `<rect x="${ROOT_X}" y="${rootY - rootH/2}" width="${rootW}" height="${rootH}" class="mm-rect-root" rx="3" ry="3"/>`;
+  svg += `<text x="${ROOT_X + rootW/2}" y="${rootY + 4}" text-anchor="middle" class="mm-text-root">${rootLabel}</text>`;
+
+  // L1 nodes
+  Object.entries(l1Groups).forEach(([label, g]) => {
+    const y = (yOf(g.start) + yOf(g.end)) / 2;
+    const w = tw(label, 10);
+    const h = 24;
+    svg += `<rect x="${L1_X}" y="${y-h/2}" width="${w}" height="${h}" class="mm-rect-l1" rx="2" ry="2"/>`;
+    svg += `<text x="${L1_X + w/2}" y="${y+4}" text-anchor="middle" class="mm-text-l1">${label}</text>`;
+    // Line from root
+    svg += `<path d="M${ROOT_X+rootW},${rootY} C${(ROOT_X+rootW+L1_X)/2},${rootY} ${(ROOT_X+rootW+L1_X)/2},${y} ${L1_X},${y}" class="mm-line-root"/>`;
+  });
+
+  // L2 nodes
+  Object.entries(l2Groups).forEach(([key, g]) => {
+    const y = (yOf(g.start) + yOf(g.end)) / 2;
+    const w = tw(g.l2, 9.5);
+    const h = 22;
+    const l1y = (yOf(l1Groups[g.l1].start) + yOf(l1Groups[g.l1].end)) / 2;
+    const l1w = tw(g.l1, 10);
+    svg += `<rect x="${L2_X}" y="${y-h/2}" width="${w}" height="${h}" class="mm-rect-l2" rx="2" ry="2"/>`;
+    svg += `<text x="${L2_X + w/2}" y="${y+3.5}" text-anchor="middle" class="mm-text-l2">${g.l2}</text>`;
+    svg += `<path d="M${L1_X+l1w},${l1y} C${(L1_X+l1w+L2_X)/2},${l1y} ${(L1_X+l1w+L2_X)/2},${y} ${L2_X},${y}" class="mm-line"/>`;
+  });
+
+  // L3 nodes & lines
+  rows.forEach((r, i) => {
+    if (!r.l3) return;
+    const y = yOf(i);
+    const w = tw(r.l3, 8.5);
+    const h = 18;
+    const k2 = r.l1 + '||' + r.l2;
+    const g2 = l2Groups[k2];
+    const l2y = (yOf(g2.start) + yOf(g2.end)) / 2;
+    const l2w = tw(r.l2, 9.5);
+    svg += `<rect x="${L3_X}" y="${y-h/2}" width="${w}" height="${h}" class="mm-rect-l3" rx="2" ry="2"/>`;
+    svg += `<text x="${L3_X + w/2}" y="${y+3}" text-anchor="middle" class="mm-text-l3">${r.l3}</text>`;
+    svg += `<path d="M${L2_X+l2w},${l2y} C${(L2_X+l2w+L3_X)/2},${l2y} ${(L2_X+l2w+L3_X)/2},${y} ${L3_X},${y}" class="mm-line"/>`;
+  });
+
+  svg += '</svg>';
+  container.innerHTML = svg;
+}
+
+// Mind map data — Report 1
+const mm1Data = {
+  root: 'AI: Explanation vs. Prediction',
+  branches: [
+    { label: 'Epistemological Shift', children: [
+      { label: 'Traditional Inquiry', children: ['Human-centered explanation','Methodological transparency','Critical evaluation'] },
+      { label: 'AI-Driven Inquiry', children: ['Machine-generated prediction','Opaque black-box outputs','Priority on performance metrics'] }
+    ]},
+    { label: 'Drivers of AI Adoption', children: [
+      { label: 'Capacity Expansion', children: ['Speed and scale','Processing massive data','Augmented human expertise'] },
+      { label: 'Professional Advantages', children: ['Higher publication volume','Increased citations','Earlier career establishment'] }
+    ]},
+    { label: 'Trust & Opacity', children: [
+      { label: 'Black-Box Problem', children: ['Inaccessible internal pathways','Intentional or inherent complexity'] },
+      { label: 'Social Epistemology', children: ['Lack of epistemic responsibility','Reliance vs. Trust','Professional judgment tensions'] },
+      { label: 'Public Perception', children: ['Negative views of AI scientists','Concerns over values and bias'] }
+    ]},
+    { label: 'Epistemic Distortions', children: [
+      { label: 'Illusions of Understanding', children: ['Prediction–explanation fallacy','Simulated competence in writing','Lack of reasoning depth'] },
+      { label: 'Fragile Reproducibility', children: ['Data leakage','Learning artifacts over features','Insufficient code/data sharing'] }
+    ]},
+    { label: 'Impact on Science', children: [
+      { label: 'Narrowing Agendas', children: ['Concentration on data-rich areas','Scientific monocultures','Reduced topic diversity'] },
+      { label: 'Redefining Knowledge', children: ['Utility over comprehension','Automated vs. generative inquiry'] }
+    ]}
+  ]
+};
+
+// Mind map data — Report 2
+const mm2Data = {
+  root: 'GenAI & Scientific Integrity',
+  branches: [
+    { label: 'Output Reliability', children: [
+      { label: 'Hallucination', children: ['Fabricated citations','Invented data','Misattributed quotes'] },
+      { label: 'Overconfidence', children: ['False certainty in outputs','Fluency masking errors','Misleading authority signals'] }
+    ]},
+    { label: 'Epistemic Agency', children: [
+      { label: 'Discovery Limits', children: ['Pattern-matching, not reasoning','No hypothesis formation','No evidence-based revision'] },
+      { label: 'Cognitive Bias', children: ['Automation bias','Normalisation bias','Technology-superiority bias'] }
+    ]},
+    { label: 'Bias & Representation', children: [
+      { label: 'Training Data Bias', children: ['Western / English dominance','Gender and racial bias','Skewed knowledge synthesis'] },
+      { label: 'Social Science Risk', children: ['Flattening of identity groups','Misportrayal of diversity','Substituting AI for participants'] }
+    ]},
+    { label: 'Research Ecosystem', children: [
+      { label: 'Authorship & Credit', children: ['Credit misattribution','No AI legal authorship','Undisclosed contributions'] },
+      { label: 'Peer Review', children: ['Fabricated review content','Shallow AI assessments','Policy violations'] },
+      { label: 'Governance Gaps', children: ['Inconsistent guidelines','Vague institutional policies','Publisher policy fragmentation'] }
+    ]},
+    { label: 'Collective Knowledge', children: [
+      { label: 'Research Narrowing', children: ['Homogenisation of topics','Convergent AI-driven focus','Reduced intellectual diversity'] },
+      { label: 'Accountability', children: ['Diffuse responsibility','No epistemic agency in AI','Eroded researcher ownership'] }
+    ]}
+  ]
+};
+
+buildMindMap('mm1', mm1Data.root, mm1Data.branches);
+buildMindMap('mm2', mm2Data.root, mm2Data.branches);
+</script>
+</body>
+</html>
